@@ -89,6 +89,8 @@ class TestLead(unittest.TestCase):
         self.assertEqual(_lead(name='').first_name, 'there')
         self.assertEqual(_lead(name='   ').first_name, 'there')
         self.assertEqual(_lead(name='Dan Whitfield').first_name, 'Dan')
+        self.assertEqual(_lead(name='Whitfield, Dan').first_name, 'Dan')
+        self.assertEqual(_lead(name='Whitfield,').first_name, 'Whitfield')
 
     def test_a_row_with_no_contact_details_is_not_contactable(self) -> None:
         """Any one of name, phone, or email is enough to keep a row."""

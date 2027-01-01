@@ -48,6 +48,8 @@ test("a missing name never produces an empty greeting", () => {
   assert.equal(firstName(lead({ name: "" })), "there");
   assert.equal(firstName(lead({ name: "   " })), "there");
   assert.equal(firstName(lead({ name: "Dan Whitfield" })), "Dan");
+  assert.equal(firstName(lead({ name: "Whitfield, Dan" })), "Dan");
+  assert.equal(firstName(lead({ name: "Whitfield," })), "Whitfield");
 });
 
 test("the text names the project and offers a visit that matches the timeline", () => {

@@ -279,7 +279,9 @@ class Lead:
         Falls back to ``there`` when the name is missing, so a greeting never
         reads ``Hi ,``.
         """
-        name = self._name or 'there'
+        # Some exports write "Whitfield, Dan". Greet the part after the comma.
+        last, _, given = self._name.partition(',')
+        name = given.replace(',', ' ').strip() or last.strip() or 'there'
         return name.split()[0]
 
     def __str__(self) -> str:

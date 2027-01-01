@@ -146,7 +146,9 @@ export function isUrgent(lead: Lead): boolean {
  * "Hi ,".
  */
 export function firstName(lead: Lead): string {
-  const name = lead.name.trim() || "there";
+  // Some exports write "Whitfield, Dan". The greeting needs the part after the comma.
+  const [last = "", ...given] = lead.name.split(",");
+  const name = given.join(" ").trim() || last.trim() || "there";
   return name.split(/\s+/)[0] ?? "there";
 }
 
