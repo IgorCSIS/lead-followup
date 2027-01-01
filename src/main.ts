@@ -24,8 +24,8 @@ import {
   SheetError,
 } from "./lib/sheet";
 
-const PORTFOLIO_URL = "https://igorcsis.github.io/niftyai-portfolio/";
-const RIDGEVIEW_URL = "https://igorcsis.github.io/ridgeview-remodeling-demo/";
+const PORTFOLIO_URL = "https://niftystudio.pages.dev/";
+const RIDGEVIEW_URL = "https://ridgeview-demo.pages.dev/";
 const SETUP_URL = "https://github.com/IgorCSIS/lead-followup/blob/main/tools/sheet-endpoint/README.md";
 const SAMPLE_URL = `${import.meta.env.BASE_URL}sample_leads.csv`;
 
