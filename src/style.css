@@ -109,3 +109,10 @@ input[type=checkbox]{appearance:none;flex:none;width:28px!important;height:28px!
 @media(max-width:1100px){.scene .stage{overflow:hidden}}
 .acts{text-shadow:0 0 5px #0A1342,0 0 12px #0A1342}@media(max-width:1100px){.letter textarea.sms{height:150px}.ask{padding:8px 0}}
 @media(min-width:1101px){.acts::before{content:"";position:absolute;z-index:-1;inset:-14px 0 0;background:radial-gradient(60% 90% at 50% 62%,#0A1342e6 40%,#0A134200)}}
+
+/* the maker's credit: the Lima Lane brand file, never redrawn */
+footer{align-items:center}footer>p:first-child{flex:1 1 100%;max-width:none}
+.credit{display:inline-flex;align-items:center;gap:14px;min-height:52px;margin:0!important;color:var(--soft);text-decoration:none}.credit img{display:block;flex:none;width:136px;height:auto}.credit:hover img{opacity:.82}
+footer p a{display:inline-flex;align-items:center;min-height:44px}
+
+.facts p.ask{display:block;margin-top:0;padding:0;border:0;font-size:inherit;line-height:inherit}
