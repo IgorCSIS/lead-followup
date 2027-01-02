@@ -31,7 +31,7 @@ python tools/lead_followup_drafter.py --csv leads.csv
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+All rights reserved. See [LICENSE](LICENSE).
 
 ---
 
