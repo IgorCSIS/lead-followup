@@ -87,6 +87,9 @@ const MAX_ROWS_RETURNED = 500;
 /** Longest accepted value for any one field, in characters. */
 const MAX_FIELD_LENGTH = 2000;
 
+/** Maximum form writes accepted per minute across the web app. */
+const MAX_POSTS_PER_MINUTE = 15;
+
 /** Script Property that holds the read key. Set it during setup. */
 const READ_KEY_PROPERTY = 'READ_KEY';
 
@@ -110,6 +113,10 @@ function doPost(event) {
   try {
     const payload = JSON.parse((event && event.postData && event.postData.contents) || '{}');
 
+    if (!_allowWrite()) {
+      return _json({ ok: true, stored: false, reason: 'rate_limited' });
+    }
+
     // A hidden field no person can see and no person will fill in. A bot
     // that fills every input gives itself away here.
     if (String(payload.botcheck || '').trim() !== '') {
@@ -128,7 +135,7 @@ function doPost(event) {
     const sheet = _sheet();
     const row = COLUMNS.map(function (column) {
       if (column === 'submitted_at') return _timestamp();
-      return _clean(payload[_camel(column)] !== undefined ? payload[_camel(column)] : payload[column]);
+      return _guardFormula(_clean(payload[_camel(column)] !== undefined ? payload[_camel(column)] : payload[column]));
     });
     sheet.appendRow(row);
 
@@ -330,4 +337,45 @@ function setUpReadKey() {
   const key = Utilities.getUuid().replace(/-/g, '');
   PropertiesService.getScriptProperties().setProperty(READ_KEY_PROPERTY, key);
   console.log('Read key (copy this, it is not shown again): ' + key);
+}
+
+/**
+ * Simple per-minute rate limit using CacheService and LockService.
+ *
+ * @return {boolean} True when under MAX_POSTS_PER_MINUTE for the current minute.
+ */
+function _allowWrite() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return false;
+  try {
+    const cache = CacheService.getScriptCache();
+    const bucket = 'post_rate_' + Math.floor(Date.now() / 60000);
+    const current = Number(cache.get(bucket) || '0');
+    if (current >= MAX_POSTS_PER_MINUTE) return false;
+    cache.put(bucket, String(current + 1), 65);
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Prefix spreadsheet formula characters as text while keeping plain negative
+ * numbers and phone numbers readable.
+ *
+ * @param {string} value A cleaned string value.
+ * @return {string} The safe text value.
+ */
+function _guardFormula(value) {
+  if (!value) return value;
+  if (/^[\t\r]/.test(value)) return "'" + value;
+  const trimmed = value.replace(/^\s+/, '');
+  if (!trimmed) return value;
+  if (/^[=+\-@]/.test(trimmed)) {
+    if (/^-\d[\d,]*(?:\.\d+)?$/.test(trimmed) || /^\+\d[\d\s().-]{5,24}$/.test(trimmed)) {
+      return value;
+    }
+    return "'" + value;
+  }
+  return value;
 }

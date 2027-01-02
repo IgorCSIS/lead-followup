@@ -15,7 +15,7 @@
     "parity": "node scripts/check-parity.mjs"
   },
   "dependencies": {
-    "papaparse": "^5.4.1"
+    "papaparse": "^5.7.2"
   },
   "devDependencies": {
     "@types/papaparse": "^5.3.15",

@@ -126,9 +126,27 @@ export function parseLeads(csvText: string): ParseResult {
   return { leads, missingFields: missing, unmappedHeaders: unmapped, skippedRows };
 }
 
-/** Quote a value for CSV output, escaping embedded quotes. */
+const PLAIN_NEGATIVE_NUMBER = /^-\d[\d,]*(?:\.\d+)?$/;
+const PLAIN_PHONE = /^\+\d[\d\s().-]{5,24}$/;
+
+/** Guard spreadsheet formula prefixes while keeping plain negative numbers and phone numbers readable. */
+export function guardFormula(value: string): string {
+  if (!value) return value;
+  if (/^[\t\r]/.test(value)) return `'${value}`;
+  const trimmed = value.replace(/^\s+/, "");
+  if (!trimmed) return value;
+  if (/^[=+\-@]/.test(trimmed)) {
+    if (PLAIN_NEGATIVE_NUMBER.test(trimmed) || PLAIN_PHONE.test(trimmed)) {
+      return value;
+    }
+    return `'${value}`;
+  }
+  return value;
+}
+
+/** Quote a value for CSV output, escaping embedded quotes and formula prefixes. */
 function csvCell(value: string): string {
-  return `"${value.replace(/"/g, '""')}"`;
+  return `"${guardFormula(value).replace(/"/g, '""')}"`;
 }
 
 /**

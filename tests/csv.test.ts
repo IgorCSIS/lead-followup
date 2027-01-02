@@ -10,7 +10,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { draftsToCsv, parseLeads } from "../src/lib/csv.ts";
+import { draftsToCsv, guardFormula, parseLeads } from "../src/lib/csv.ts";
 import { DEMO_BUSINESS, buildDrafts } from "../src/lib/drafts.ts";
 
 const SAMPLE = new URL("../public/sample_leads.csv", import.meta.url);
@@ -90,4 +90,16 @@ test("the export has one row per lead and escapes embedded quotes", () => {
     },
   ]);
   assert.match(quoted, /"He said ""yes"""/);
+});
+
+test("CSV export guards formula prefixes while keeping negative numbers and phone numbers readable", () => {
+  assert.equal(guardFormula("=SUM(A1:A2)"), "'=SUM(A1:A2)");
+  assert.equal(guardFormula("  =1+1"), "'  =1+1");
+  assert.equal(guardFormula("+cmd|calc"), "'+cmd|calc");
+  assert.equal(guardFormula("-1+1"), "'-1+1");
+  assert.equal(guardFormula("@SUM(1,2)"), "'@SUM(1,2)");
+  assert.equal(guardFormula("\t=1+1"), "'\t=1+1");
+  assert.equal(guardFormula("\r=1+1"), "'\r=1+1");
+  assert.equal(guardFormula("-12.50"), "-12.50");
+  assert.equal(guardFormula("+1 619-555-0100"), "+1 619-555-0100");
 });

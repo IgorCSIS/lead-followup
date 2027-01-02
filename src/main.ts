@@ -258,7 +258,9 @@ el("paste-open").onclick = () => {
 };
 el("paste").onsubmit = (e) => {
   e.preventDefault();
-  if (read(el<HTMLTextAreaElement>("paste-box").value, "Your pasted list")) { el("paste").hidden = true; el("paste-open").setAttribute("aria-expanded", "false"); }
+  const pasted = el<HTMLTextAreaElement>("paste-box").value;
+  if (new Blob([pasted]).size > 5_000_000) { say("Your pasted list is over 5 MB, which is more than a lead list should be.", true); return; }
+  if (read(pasted, "Your pasted list")) { el("paste").hidden = true; el("paste-open").setAttribute("aria-expanded", "false"); }
 };
 
 const tabs: Kind[] = ["sms", "email"];
